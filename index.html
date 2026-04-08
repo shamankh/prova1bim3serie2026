@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Final - Aprofundamentos de Geografia</title>
+    <style>
+        :root {
+            --primary: #1565c0;
+            --secondary: #2e7d32;
+            --bg: #f0f4f8;
+            --text: #333;
+            --card-bg: #fff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { margin: 0; font-size: 1.6rem; }
+
+        .top-controls {
+            display: flex;
+            justify-content: flex-end;
+            max-width: 650px;
+            margin: 10px auto 0 auto;
+            padding: 0 1rem;
+        }
+        .font-btns {
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .font-btns button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 2rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Formulário Inicial */
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: var(--primary); }
+        .input-group input {
+            width: 100%; padding: 12px; border: 2px solid #bbdefb; border-radius: 8px; font-size: 1rem; box-sizing: border-box;
+        }
+        
+        /* Jogo */
+        .progress-bar {
+            width: 100%; background: #e0e0e0; height: 12px; border-radius: 6px; margin-bottom: 1.5rem; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: var(--secondary); width: 0%; transition: width 0.4s ease;
+        }
+        .question-text { 
+            font-size: 1.4rem; 
+            margin-bottom: 1.5rem; 
+            line-height: 1.4; 
+            color: #1a252f; 
+            font-weight: bold;
+        }
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            background: #f8f9fa; border: 2px solid #dee2e6; padding: 15px; border-radius: 8px;
+            text-align: left; font-size: 1.1rem; cursor: pointer; transition: all 0.2s;
+            line-height: 1.3;
+        }
+        .option-btn:hover { background: #e3f2fd; border-color: var(--primary); }
+        .option-btn.selected { background: #bbdefb; border-color: var(--primary); font-weight: bold; }
+        
+        /* Controles */
+        .btn-action {
+            width: 100%; padding: 16px; background: var(--secondary); color: white; border: none;
+            border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 2rem; transition: background 0.2s;
+        }
+        .btn-action:hover { background: #1b5e20; }
+        .btn-action:disabled { background: #9e9e9e; cursor: not-allowed; }
+        
+        /* Loading e Final */
+        .loading-spinner { border: 5px solid #f3f3f3; border-top: 5px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 1.5rem auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .result-score { font-size: 3.5rem; color: var(--secondary); font-weight: bold; margin: 1rem 0; }
+        
+        footer {
+            text-align: center; padding: 1.2rem; background: #2c3e50; color: #ecf0f1; font-size: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            .question-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Desafio Final - Aprofundamentos de Geografia</h1>
+    </header>
+
+    <div class="top-controls">
+        <div class="font-btns">
+            <button onclick="changeFontSize(-0.1)" title="Diminuir letra">A-</button>
+            <button onclick="changeFontSize(0.1)" title="Aumentar letra">A+</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="container" id="main-container">
+            
+            <div id="screen-login" class="screen active">
+                <h2 style="text-align:center; color: var(--primary);">Identificação do Aluno</h2>
+                <p style="text-align:center; margin-bottom: 2rem;">As respostas serão enviadas para a planilha do Professor.</p>
+                <div class="input-group">
+                    <label>Nome Completo:</label>
+                    <input type="text" id="aluno-nome" placeholder="Digite seu nome..." required>
+                </div>
+                <div class="input-group">
+                    <label>Série / Turma:</label>
+                    <input type="text" id="aluno-serie" placeholder="Ex: 3º Ano B" required>
+                </div>
+                <button class="btn-action" onclick="iniciarJogo()">Iniciar Atividade 🚀</button>
+            </div>
+
+            <div id="screen-game" class="screen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #666; font-weight: bold;">
+                    <span id="question-counter">Pergunta 1/10</span>
+                </div>
+                
+                <div class="question-text" id="question-text">Carregando pergunta...</div>
+                
+                <div class="options-grid" id="options-container"></div>
+                
+                <button class="btn-action" id="btn-next" onclick="proximaPergunta()" disabled>Confirmar Resposta</button>
+            </div>
+
+            <div id="screen-loading" class="screen" style="text-align: center;">
+                <div class="loading-spinner"></div>
+                <h2>Enviando para a planilha...</h2>
+                <p>Quase lá! Não feche a página.</p>
+            </div>
+
+            <div id="screen-result" class="screen" style="text-align: center;">
+                <h2 id="final-greeting">Parabéns!</h2>
+                <p>Sua atividade foi registrada com sucesso.</p>
+                <div class="result-score" id="display-score">0/10</div>
+                <button class="btn-action" onclick="location.reload()" style="background: var(--primary);">Reiniciar Quiz</button>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        Professor Me. Christopher De Andrade Cardoso | Canal Razões Filosóficas
+    </footer>
+
+    <script>
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCf-1iI9LfXbQFkPLecMErn4XuAhrxD46dK5oDNxeG3iF6YPDaNxaBqHZd9d57DeE_/exec"; 
+
+        const questoes = [
+            {
+                q: "O que caracteriza um recurso natural como 'estratégico'?",
+                options: [
+                    "Sua facilidade de ser encontrado em abundância em qualquer parte do mundo.",
+                    "Sua raridade global e/ou sua importância fundamental para a economia e para o avanço tecnológico.",
+                    "Seu uso exclusivo para a produção de alimentos orgânicos em pequena escala.",
+                    "O fato de ser um recurso renovável em um período de tempo curtíssimo."
+                ],
+                answer: 1
+            },
+            {
+                q: "Qual a principal diferença entre as reservas provadas de petróleo e a produção real de um país?",
+                options: [
+                    "Não existe diferença, pois ter a reserva garante automaticamente a produção.",
+                    "As reservas provadas referem-se ao petróleo terrestre, e a produção ao petróleo no mar.",
+                    "A produção exige altos investimentos, tecnologia e viabilidade econômica, não apenas a posse da reserva.",
+                    "A produção depende de um sorteio anual feito pela OPEP entre os países membros."
+                ],
+                answer: 2
+            },
+            {
+                q: "Qual é a importância da agricultura familiar para o mercado interno brasileiro?",
+                options: [
+                    "Ela é a principal responsável por colocar a comida na mesa dos brasileiros (cesta básica).",
+                    "Ela foca exclusivamente na produção de soja para exportação em larga escala.",
+                    "Ela produz apenas combustíveis fósseis para as indústrias locais.",
+                    "Ela não tem impacto econômico, servindo apenas para subsistência isolada."
+                ],
+                answer: 0
+            },
+            {
+                q: "Como a 'Soberania Alimentar' se diferencia da 'Segurança Alimentar'?",
+                options: [
+                    "A Soberania Alimentar foca apenas no preço baixo dos produtos importados.",
+                    "A Soberania Alimentar foca no direito dos povos de definirem suas próprias políticas e formas de produzir.",
+                    "A Segurança Alimentar defende que nenhum país deve produzir o próprio alimento.",
+                    "Não há diferença, são termos sinônimos usados para a mesma política agrícola."
+                ],
+                answer: 1
+            },
+            {
+                q: "O que define o conceito de 'Racismo Ambiental'?",
+                options: [
+                    "O plantio de árvores de espécies diferentes em uma mesma floresta.",
+                    "A exposição desproporcional de populações vulneráveis aos impactos negativos da poluição e exploração.",
+                    "A proibição de exportar recursos naturais para países desenvolvidos.",
+                    "A competição entre empresas petrolíferas por mão de obra estrangeira."
+                ],
+                answer: 1
+            },
+            {
+                q: "O que são 'Terras Raras' e por que são vitais para a geopolítica atual?",
+                options: [
+                    "Solo rico em matéria orgânica usado exclusivamente para hortas domésticas.",
+                    "Minerais fundamentais para indústrias de alta tecnologia, como ímãs, baterias e smartphones.",
+                    "Áreas de preservação ambiental onde a entrada de humanos é totalmente proibida.",
+                    "Ilhas artificiais construídas para extração de petróleo em águas ultraprofundas."
+                ],
+                answer: 1
+            },
+            {
+                q: "Qual é o pilar da 'Estabilidade' na segurança alimentar?",
+                options: [
+                    "Garantir que os preços dos alimentos nunca sofram nenhum centavo de alteração.",
+                    "Garantir o acesso aos alimentos de forma contínua, mesmo diante de crises ou choques climáticos.",
+                    "Obrigar todos os cidadãos a plantarem seus próprios alimentos no quintal.",
+                    "Manter as embalagens dos alimentos sempre com o mesmo peso e cor."
+                ],
+                answer: 1
+            },
+            {
+                q: "Por que o Brasil importa arroz mesmo sendo um grande produtor agrícola?",
+                options: [
+                    "Porque o agronegócio foca em 'commodities' mais lucrativas para exportação (como a soja).",
+                    "Porque o solo brasileiro se tornou incapaz de produzir arroz nos últimos 5 anos.",
+                    "Porque a população brasileira parou de consumir arroz em sua dieta diária.",
+                    "Devido a uma exigência da ONU para equilibrar as trocas comerciais globais."
+                ],
+                answer: 0
+            },
+            {
+                q: "O que é o Hidrogênio Verde e qual seu papel na transição energética?",
+                options: [
+                    "Um gás extraído de plantas marinhas que polui mais que o carvão.",
+                    "Combustível gerado via eletrólise com energias renováveis, com emissão zero de carbono.",
+                    "Um fertilizante líquido usado para acelerar o crescimento de pastagens.",
+                    "Um tipo de petróleo sintético criado em laboratórios de biologia."
+                ],
+                answer: 1
+            },
+            {
+                q: "Como a agroecologia se apresenta como alternativa ao modelo da Revolução Verde?",
+                options: [
+                    "Promovendo o uso de drones para aplicação de mais agrotóxicos de forma precisa.",
+                    "Defendendo uma produção sem veneno, valorizando a biodiversidade e o conhecimento local.",
+                    "Substituindo todos os produtores rurais por máquinas autônomas de grande porte.",
+                    "Focando apenas na exportação de monoculturas para países vizinhos."
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userData = { nome: "", serie: "", pontuacao: 0, respostas: [] };
+        let selectedOptionIndex = null;
+        let currentFontSize = 1.0;
+
+        function changeFontSize(step) {
+            currentFontSize += step;
+            if (currentFontSize < 0.8) currentFontSize = 0.8;
+            if (currentFontSize > 1.6) currentFontSize = 1.6;
+            
+            const qText = document.getElementById('question-text');
+            const opts = document.querySelectorAll('.option-btn');
+            
+            qText.style.fontSize = (1.4 * currentFontSize) + 'rem';
+            opts.forEach(opt => {
+                opt.style.fontSize = (1.1 * currentFontSize) + 'rem';
+            });
+        }
+
+        function iniciarJogo() {
+            const nomeInput = document.getElementById('aluno-nome').value.trim();
+            const serieInput = document.getElementById('aluno-serie').value.trim();
+            
+            if(!nomeInput || !serieInput) {
+                alert("Por favor, preencha seu Nome e Série.");
+                return;
+            }
+            
+            userData.nome = nomeInput;
+            userData.serie = serieInput;
+            
+            document.getElementById('screen-login').classList.remove('active');
+            document.getElementById('screen-game').classList.add('active');
+            
+            carregarPergunta();
+        }
+
+        function carregarPergunta() {
+            selectedOptionIndex = null;
+            document.getElementById('btn-next').disabled = true;
+            
+            const q = questoes[currentQuestion];
+            document.getElementById('question-counter').innerText = `Pergunta ${currentQuestion + 1} de ${questoes.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const progresso = (currentQuestion / questoes.length) * 100;
+            document.getElementById('progress').style.width = progresso + '%';
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.style.fontSize = (1.1 * currentFontSize) + 'rem';
+                btn.onclick = () => selecionarOpcao(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            if (currentQuestion === questoes.length - 1) {
+                document.getElementById('btn-next').innerText = "Finalizar Atividade";
+            }
+        }
+
+        function selecionarOpcao(index, btnElement) {
+            selectedOptionIndex = index;
+            document.getElementById('btn-next').disabled = false;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btnElement.classList.add('selected');
+        }
+
+        function proximaPergunta() {
+            if (selectedOptionIndex === questoes[currentQuestion].answer) {
+                score++;
+            }
+            userData.respostas.push(questoes[currentQuestion].options[selectedOptionIndex]);
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questoes.length) {
+                carregarPergunta();
+            } else {
+                finalizarJogo();
+            }
+        }
+
+        function finalizarJogo() {
+            userData.pontuacao = score;
+            document.getElementById('progress').style.width = '100%';
+            document.getElementById('screen-game').classList.remove('active');
+            document.getElementById('screen-loading').classList.add('active');
+            enviarDados();
+        }
+
+        function enviarDados() {
+            // Envio via fetch (método mais moderno que funciona bem com Apps Script)
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify(userData)
+            })
+            .then(() => mostrarResultado())
+            .catch(error => {
+                console.error('Erro:', error);
+                mostrarResultado();
+            });
+        }
+
+        function mostrarResultado() {
+            document.getElementById('screen-loading').classList.remove('active');
+            document.getElementById('screen-result').classList.add('active');
+            document.getElementById('final-greeting').innerText = `Parabéns, ${userData.nome.split(' ')[0]}!`;
+            document.getElementById('display-score').innerText = `${score}/10`;
+            
+            if(score >= 7) document.getElementById('display-score').style.color = "#2e7d32";
+            else if(score >= 5) document.getElementById('display-score').style.color = "#f57c00";
+            else document.getElementById('display-score').style.color = "#d32f2f";
+        }
+    </script>
+</body>
+</html>
